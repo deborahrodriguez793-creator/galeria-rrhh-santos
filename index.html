@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Irregularidades RRHH</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #F92B21;
+    --secondary: #ff6b6b;
+    --bg: linear-gradient(135deg, #fdfbfb, #ebedee);
+    --text: #333;
+  }
+  * {box-sizing: border-box;}
+  body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+
+  /* Encabezado */
+  header {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: white;
+    text-align: center;
+    padding: 1.5rem 0;
+    font-size: 1.8rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    position: relative;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  }
+  .logo {
+    position: absolute;
+    top: 15px;
+    left: 20px;
+    height: 55px;
+  }
+
+  /* Dropzone */
+  #dropzone {
+    border: 2px dashed var(--primary);
+    border-radius: 20px;
+    margin: 2rem auto;
+    padding: 2.5rem;
+    max-width: 900px;
+    text-align: center;
+    background: #fff;
+    color: #555;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+    position: relative;
+  }
+  #dropzone:hover, #dropzone.dragover {
+    background: #fff5f5;
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+    border-color: var(--secondary);
+  }
+  
+  .upload-icon {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+    color: var(--primary);
+  }
+  
+  .upload-text {
+    font-size: 1.1rem;
+    margin-bottom: 0.5rem;
+  }
+  
+  .upload-hint {
+    font-size: 0.9rem;
+    color: #777;
+  }
+
+  /* Loading indicator */
+  .loading {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(255,255,255,0.9);
+    padding: 1rem;
+    border-radius: 10px;
+    display: none;
+  }
+  
+  .spinner {
+    border: 3px solid #f3f3f3;
+    border-top: 3px solid var(--primary);
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    animation: spin 1s linear infinite;
+    margin: 0 auto 0.5rem;
+  }
+  
+  @keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+
+  /* Status messages */
+  .status {
+    margin: 1rem auto;
+    padding: 0.8rem;
+    border-radius: 8px;
+    max-width: 900px;
+    text-align: center;
+    display: none;
+  }
+  .status.success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+  .status.error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+  .status.warning { background: #fff3cd; color: #856404; border: 1px solid #ffeaa7; }
+
+  /* Título central */
+  h1 {
+    margin: 1rem 0 2rem;
+    font-weight: 600;
+    font-size: 1.6rem;
+    color: #333;
+    text-shadow: 1px 1px 3px rgba(0,0,0,0.05);
+  }
+
+  /* Stats */
+  .stats {
+    text-align: center;
+    margin: 1rem 0;
+    color: #666;
+    font-size: 0.9rem;
+  }
+
+  /* Galería */
+  #carousel {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+    max-width: 1200px;
+    margin: 0 auto 3rem auto;
+    padding: 0 1rem;
+  }
+  
+  .thumb { 
+    position: relative; 
+    background: #fff;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+  
+  .thumb:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+  }
+  
+  #carousel img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    cursor: pointer;
+    display: block;
+  }
+  
+  .image-info {
+    padding: 0.8rem;
+    font-size: 0.8rem;
+    color: #666;
+    background: #f8f9fa;
+  }
+  
+  .image-name {
+    font-weight: 600;
+    margin-bottom: 0.3rem;
+    word-break: break-all;
+  }
+  
+  .image-size {
+    color: #999;
+  }
+
+  /* Botón eliminar */
+  .delete-btn {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: rgba(255,0,0,0.8);
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    cursor: pointer;
+    font-size: 18px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: all 0.3s;
+    z-index: 10;
+  }
+  .delete-btn:hover { 
+    background: rgba(255,0,0,1);
+    transform: scale(1.1);
+  }
+
+  /* Overlay Lightbox */
+  #overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.95);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+  }
+  #overlay img {
+    max-width: 90%;
+    max-height: 90%;
+    transform-origin: center center;
+    transition: transform 0.2s;
+    cursor: grab;
+    border-radius: 10px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+  }
+
+  /* Botones navegación */
+  .nav-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    color: white;
+    font-size: 3rem;
+    background: rgba(255,255,255,0.15);
+    padding: 0.5rem 0.8rem;
+    border-radius: 10px;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.3s;
+  }
+  .nav-btn:hover { background: rgba(255,255,255,0.35); }
+  #prev { left: 30px; }
+  #next { right: 30px; }
+
+  #closeBtn {
+    position: absolute;
+    top: 20px;
+    right: 30px;
+    color: white;
+    font-size: 2.2rem;
+    background: rgba(255,255,255,0.15);
+    border-radius: 50%;
+    padding: 5px 12px;
+    cursor: pointer;
+    transition: background 0.3s;
+  }
+  #closeBtn:hover { background: rgba(255,255,255,0.35); }
+
+  /* Clear button */
+  .clear-btn {
+    background: transparent;
+    color: #999;
+    border: 1px solid #ddd;
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.85rem;
+    margin: 0 auto 2rem auto;
+    display: block;
+    transition: all 0.3s;
+    opacity: 0.7;
+  }
+  .clear-btn:hover { 
+    background: #f8f9fa;
+    color: #666;
+    opacity: 1;
+    border-color: #ccc;
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .nav-btn { font-size: 2rem; padding: 0.3rem 0.5rem; }
+    #prev { left: 15px; }
+    #next { right: 15px; }
+    #closeBtn { top: 15px; right: 15px; font-size: 1.8rem; }
+    #carousel { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <img src="LogoDoriplast2025_BLANCO.png" alt="Logo Doriplast" class="logo">
+  Irregularidades de RRHH
+</header>
+
+<div id="dropzone">
+  <div class="upload-icon">📸</div>
+  <div class="upload-text">Arrastra tus imágenes aquí o haz clic para seleccionarlas</div>
+  <div class="upload-hint">Formatos soportados: JPG, PNG, GIF, WebP (máximo 5MB cada una)</div>
+  <input id="fileInput" type="file" multiple accept="image/*" style="display:none">
+  <div class="loading">
+    <div class="spinner"></div>
+    <div>Procesando imágenes...</div>
+  </div>
+</div>
+
+<div id="status" class="status"></div>
+
+<center><h1>Santos Carias</h1></center>
+<div class="stats" id="stats">0 imágenes cargadas</div>
+
+<button class="clear-btn" onclick="clearAllImages()">🗑️ Limpiar galería</button>
+
+<div id="carousel"></div>
+
+<div id="overlay">
+  <span id="closeBtn">&times;</span>
+  <span id="prev" class="nav-btn">&#10094;</span>
+  <span id="next" class="nav-btn">&#10095;</span>
+  <img id="overlay-img" src="">
+</div>
+
+<script>
+const carousel = document.getElementById('carousel');
+const dropzone = document.getElementById('dropzone');
+const fileInput = document.getElementById('fileInput');
+const overlay = document.getElementById('overlay');
+const bigImg = document.getElementById('overlay-img');
+const closeBtn = document.getElementById('closeBtn');
+const prevBtn = document.getElementById('prev');
+const nextBtn = document.getElementById('next');
+const statusDiv = document.getElementById('status');
+const statsDiv = document.getElementById('stats');
+const loading = document.querySelector('.loading');
+
+let images = [];
+let currentIndex = 0;
+let zoom = 1;
+
+// Constantes
+const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
+const MAX_STORAGE_SIZE = 4 * 1024 * 1024; // 4MB para localStorage
+const SUPPORTED_FORMATS = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
+
+// Cargar imágenes del almacenamiento al iniciar
+function loadFromStorage() {
+  try {
+    const stored = localStorage.getItem('gallery_images_santos_v4');
+    if (stored) {
+      images = JSON.parse(stored);
+      console.log(`Cargadas ${images.length} imágenes del almacenamiento`);
+    }
+  } catch (error) {
+    console.error('Error cargando del almacenamiento:', error);
+    showStatus('Error cargando imágenes guardadas', 'error');
+  }
+}
+
+// Guardar en almacenamiento
+function saveToStorage() {
+  try {
+    const dataString = JSON.stringify(images);
+    const sizeInMB = (new Blob([dataString]).size / (1024 * 1024)).toFixed(2);
+    
+    if (new Blob([dataString]).size > MAX_STORAGE_SIZE) {
+      showStatus(`Almacenamiento lleno (${sizeInMB}MB). Algunas imágenes no se guardarán.`, 'warning');
+      return false;
+    }
+    
+    localStorage.setItem('gallery_images_santos_v4', dataString);
+    console.log(`Guardadas ${images.length} imágenes (${sizeInMB}MB)`);
+    return true;
+  } catch (error) {
+    console.error('Error guardando en almacenamiento:', error);
+    showStatus('Error guardando imágenes. Almacenamiento lleno.', 'error');
+    return false;
+  }
+}
+
+// Mostrar mensajes de estado
+function showStatus(message, type = 'success') {
+  statusDiv.textContent = message;
+  statusDiv.className = `status ${type}`;
+  statusDiv.style.display = 'block';
+  
+  setTimeout(() => {
+    statusDiv.style.display = 'none';
+  }, 4000);
+}
+
+// Actualizar estadísticas
+function updateStats() {
+  const count = images.length;
+  const totalSize = images.reduce((sum, img) => sum + (img.size || 0), 0);
+  const sizeInMB = (totalSize / (1024 * 1024)).toFixed(2);
+  
+  statsDiv.textContent = `${count} imagen${count !== 1 ? 'es' : ''} cargada${count !== 1 ? 's' : ''} (${sizeInMB}MB)`;
+}
+
+// Comprimir imagen si es necesario
+function compressImage(file, maxSize = MAX_FILE_SIZE) {
+  return new Promise((resolve) => {
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    const img = new Image();
+    
+    img.onload = function() {
+      let { width, height } = img;
+      
+      // Reducir dimensiones si la imagen es muy grande
+      const maxDimension = 1920;
+      if (width > maxDimension || height > maxDimension) {
+        const ratio = Math.min(maxDimension / width, maxDimension / height);
+        width *= ratio;
+        height *= ratio;
+      }
+      
+      canvas.width = width;
+      canvas.height = height;
+      
+      ctx.drawImage(img, 0, 0, width, height);
+      
+      // Intentar diferentes calidades hasta conseguir el tamaño deseado
+      let quality = 0.9;
+      let dataUrl;
+      
+      do {
+        dataUrl = canvas.toDataURL('image/jpeg', quality);
+        quality -= 0.1;
+      } while (dataUrl.length > maxSize && quality > 0.1);
+      
+      resolve(dataUrl);
+    };
+    
+    img.src = URL.createObjectURL(file);
+  });
+}
+
+// Validar archivo
+function validateFile(file) {
+  if (!SUPPORTED_FORMATS.includes(file.type)) {
+    return `Formato no soportado: ${file.type}`;
+  }
+  
+  if (file.size > MAX_FILE_SIZE) {
+    return `Archivo muy grande: ${(file.size / (1024 * 1024)).toFixed(2)}MB (máximo 5MB)`;
+  }
+  
+  return null;
+}
+
+// Formatear tamaño de archivo
+function formatFileSize(bytes) {
+  if (bytes === 0) return '0 B';
+  const k = 1024;
+  const sizes = ['B', 'KB', 'MB', 'GB'];
+  const i = Math.floor(Math.log(bytes) / Math.log(k));
+  return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+}
+
+// Renderizar galería
+function render() {
+  carousel.innerHTML = '';
+  
+  if (images.length === 0) {
+    carousel.innerHTML = '<div style="grid-column: 1/-1; text-align: center; padding: 2rem; color: #999; font-style: italic;">No hay imágenes cargadas</div>';
+    updateStats();
+    return;
+  }
+  
+  images.forEach((imageData, idx) => {
+    const container = document.createElement('div');
+    container.className = 'thumb';
+
+    const img = document.createElement('img');
+    img.src = imageData.data;
+    img.loading = 'lazy';
+    img.addEventListener('click', () => openOverlay(idx));
+    img.addEventListener('error', () => {
+      img.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgZmlsbD0iI2Y4ZjlmYSIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMTQiIGZpbGw9IiM5OTkiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGR5PSIwLjNlbSI+SW1hZ2VuIG5vIGRpc3BvbmlibGU8L3RleHQ+PC9zdmc+';
+    });
+
+    const info = document.createElement('div');
+    info.className = 'image-info';
+    info.innerHTML = `
+      <div class="image-name">${imageData.name}</div>
+      <div class="image-size">${formatFileSize(imageData.size)}</div>
+    `;
+
+    const deleteBtn = document.createElement('button');
+    deleteBtn.className = 'delete-btn';
+    deleteBtn.innerHTML = '×';
+    deleteBtn.title = 'Eliminar imagen';
+    deleteBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      if (confirm('¿Estás seguro de que quieres eliminar esta imagen?')) {
+        images.splice(idx, 1);
+        saveToStorage();
+        render();
+        showStatus('Imagen eliminada', 'success');
+      }
+    });
+
+    container.appendChild(img);
+    container.appendChild(info);
+    container.appendChild(deleteBtn);
+    carousel.appendChild(container);
+  });
+  
+  updateStats();
+}
+
+// Procesar archivos
+async function handleFiles(files) {
+  if (files.length === 0) return;
+  
+  loading.style.display = 'block';
+  let processed = 0;
+  let errors = [];
+  
+  for (const file of files) {
+    try {
+      // Validar archivo
+      const error = validateFile(file);
+      if (error) {
+        errors.push(`${file.name}: ${error}`);
+        continue;
+      }
+      
+      // Comprimir y procesar imagen
+      const compressedData = await compressImage(file);
+      
+      const imageData = {
+        name: file.name,
+        size: file.size,
+        type: file.type,
+        data: compressedData,
+        timestamp: Date.now()
+      };
+      
+      images.push(imageData);
+      processed++;
+      
+    } catch (error) {
+      console.error(`Error procesando ${file.name}:`, error);
+      errors.push(`${file.name}: Error procesando imagen`);
+    }
+  }
+  
+  loading.style.display = 'none';
+  
+  // Guardar y actualizar interfaz
+  if (processed > 0) {
+    const saved = saveToStorage();
+    render();
+    
+    if (saved) {
+      showStatus(`${processed} imagen${processed !== 1 ? 'es' : ''} cargada${processed !== 1 ? 's' : ''} correctamente`, 'success');
+    }
+  }
+  
+  // Mostrar errores si los hay
+  if (errors.length > 0) {
+    console.error('Errores encontrados:', errors);
+    showStatus(`${errors.length} archivo${errors.length !== 1 ? 's' : ''} no se pudo${errors.length !== 1 ? 'ieron' : ''} cargar`, 'error');
+  }
+}
+
+// Funciones del lightbox
+function openOverlay(index) {
+  if (images.length === 0) return;
+  currentIndex = index;
+  bigImg.src = images[index].data;
+  zoom = 1;
+  bigImg.style.transform = 'scale(1)';
+  overlay.style.display = 'flex';
+}
+
+function closeOverlay() { 
+  overlay.style.display = 'none'; 
+}
+
+function showImage(idx) {
+  if (images.length === 0) return;
+  if (idx < 0) idx = images.length - 1;
+  if (idx >= images.length) idx = 0;
+  currentIndex = idx;
+  bigImg.src = images[currentIndex].data;
+  zoom = 1;
+  bigImg.style.transform = 'scale(1)';
+}
+
+// Limpiar todas las imágenes
+function clearAllImages() {
+  if (images.length === 0) {
+    showStatus('No hay imágenes para eliminar', 'warning');
+    return;
+  }
+  
+  if (confirm(`¿Estás seguro de que quieres eliminar todas las ${images.length} imágenes?`)) {
+    images = [];
+    localStorage.removeItem('gallery_images_santos_v4');
+    render();
+    showStatus('Todas las imágenes han sido eliminadas', 'success');
+  }
+}
+
+// Event listeners
+dropzone.addEventListener('click', () => fileInput.click());
+fileInput.addEventListener('change', e => handleFiles(Array.from(e.target.files)));
+
+dropzone.addEventListener('dragover', e => { 
+  e.preventDefault(); 
+  dropzone.classList.add('dragover');
+});
+
+dropzone.addEventListener('dragleave', e => {
+  e.preventDefault();
+  if (!dropzone.contains(e.relatedTarget)) {
+    dropzone.classList.remove('dragover');
+  }
+});
+
+dropzone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropzone.classList.remove('dragover');
+  handleFiles(Array.from(e.dataTransfer.files));
+});
+
+closeBtn.addEventListener('click', closeOverlay);
+overlay.addEventListener('click', e => { if (e.target === overlay) closeOverlay(); });
+prevBtn.addEventListener('click', () => showImage(currentIndex - 1));
+nextBtn.addEventListener('click', () => showImage(currentIndex + 1));
+
+// Zoom y pan en el lightbox
+bigImg.addEventListener('wheel', e => {
+  e.preventDefault();
+  zoom += e.deltaY * -0.001;
+  zoom = Math.min(Math.max(0.5, zoom), 5);
+  bigImg.style.transform = `scale(${zoom})`;
+});
+
+let isDragging = false;
+let lastX, lastY;
+
+bigImg.addEventListener('mousedown', e => {
+  if (zoom <= 1) return;
+  isDragging = true;
+  lastX = e.clientX;
+  lastY = e.clientY;
+  bigImg.style.cursor = 'grabbing';
+});
+
+bigImg.addEventListener('mousemove', e => {
+  if (!isDragging) return;
+  const dx = e.clientX - lastX;
+  const dy = e.clientY - lastY;
+  lastX = e.clientX;
+  lastY = e.clientY;
+  const current = bigImg.style.transform.match(/translate\(([-\d.]+)px,\s*([-\d.]+)px\)\s*scale\(([\d.]+)\)/);
+  let offsetX = 0, offsetY = 0;
+  if (current) {
+    offsetX = parseFloat(current[1]);
+    offsetY = parseFloat(current[2]);
+  }
+  bigImg.style.transform = `translate(${offsetX + dx}px, ${offsetY + dy}px) scale(${zoom})`;
+});
+
+bigImg.addEventListener('mouseup', () => { isDragging = false; bigImg.style.cursor = 'grab'; });
+bigImg.addEventListener('mouseleave', () => { isDragging = false; bigImg.style.cursor = 'grab'; });
+
+// Atajos de teclado
+document.addEventListener('keydown', e => {
+  if (overlay.style.display === 'flex') {
+    switch(e.key) {
+      case 'Escape':
+        closeOverlay();
+        break;
+      case 'ArrowLeft':
+        showImage(currentIndex - 1);
+        break;
+      case 'ArrowRight':
+        showImage(currentIndex + 1);
+        break;
+    }
+  }
+});
+
+// Inicializar
+loadFromStorage();
+render();
+
+console.log('Galería inicializada correctamente');
+</script>
+</body>
+</html>

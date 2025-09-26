@@ -1,0 +1,54 @@
+# Archivos del sistema operativo
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Archivos de editores
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Dependencias (si usas npm en el futuro)
+node_modules/
+package-lock.json
+yarn.lock
+
+# Archivos temporales
+*.tmp
+*.temp
+temp/
+tmp/
+
+# Archivos de backup
+*.bak
+*.backup
+*~
+
+# Archivos sensibles (nunca subir)
+config.local.js
+.env
+.env.local
+.env.production
+secrets.js
+
+# Archivos grandes que no deben estar en el repo
+*.zip
+*.rar
+*.7z
+*.tar.gz
+
+# Carpeta de imágenes de prueba (opcional)
+test-images/
+sample-images/
